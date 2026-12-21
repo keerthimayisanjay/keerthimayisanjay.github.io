@@ -2339,7 +2339,7 @@
     const pt = (e) => { const r = cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const scratch = (a, b) => { ctx.globalCompositeOperation = "destination-out"; ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = Math.max(22, w * 0.26); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke(); };
     const cleared = () => { const px = ctx.getImageData(0, 0, cvs.width, cvs.height).data; let c = 0, n = 0; for (let k = 3; k < px.length; k += 4 * 23) { n++; if (px[k] < 40) c++; } return c / n; };
-    const check = () => cleared() > 0.30 && done();
+    const check = () => cleared() > 0.20 && done();
     btn.addEventListener("pointerdown", (e) => { if (revealed.has(i)) return; down = true; last = pt(e); try { btn.setPointerCapture(e.pointerId); } catch {} scratch(last, last); });
     btn.addEventListener("pointermove", (e) => { if (!down) return; const p = pt(e); scratch(last, p); last = p; if (++moves % 8 === 0) check(); });
     const up = () => { if (down) { down = false; check(); } };
