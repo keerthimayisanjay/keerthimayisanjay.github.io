@@ -167,7 +167,7 @@
   };
   // The line above the names in this language: ours set for the family, else the design's, else the tradition's, as the faith allows.
   const invocationFor = (l) => {
-    return "॥ ಜೈ ಶ್ರೀನಿವಾಸ ಗೋವಿಂದ ॥";
+    return "|| ಶ್ರೀ ಪದ್ಮಾವತಿ ವೆಂಕಟರಮಣ ಪ್ರಸನ್ನ ||";
   };
 
   // A function's slot (its painting and colour), from the name guests see, then from its id: one
@@ -541,7 +541,8 @@
     return `${part} ${h % 12 || 12}:${String(m).padStart(2, "0")}`;
   };
   const dayKey = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
-  const art = (k) => (theme.art?.[k] ? base + theme.art[k] : null);
+  const art = (k) => (theme.art?.[k] ? (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(theme.art[k]) ? theme.art[k] : new URL(theme.art[k], base).href) : null);
+  const fnAssetUrl = (file) => (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(file) ? file : new URL(file, base).href);
   // In date order, whatever order the couple added them in: a haldi added last for the 16th came after
   // the wedding on the 20th (31 October 2026). The walk-throughs and the newspaper sort the same way.
   // A function for one family's guests ("side:bride") shows in that family's version, the editor's
@@ -847,6 +848,13 @@
       if (theme.opening && localTheme.opening?.hint) {
         theme.opening.hint = { ...theme.opening.hint, ...localTheme.opening.hint };
       }
+      if (localTheme.art) {
+        theme.art = {
+          ...theme.art,
+          ...localTheme.art,
+          fn: { ...theme.art?.fn, ...localTheme.art.fn }
+        };
+      }
     } catch {}
     // The couple's own lettering (data.fonts, LETTERING in lib/wedding.ts, 14 November 2026): a script
     // for the names and headings in place of the design's, and capitals for the small lines (--caps).
@@ -927,7 +935,22 @@
       });
     });
     $("#langBtn").addEventListener("click", () => setLang(lang === "en" ? "hi" : "en"));
-    $("#soundBtn").addEventListener("click", toggleSound);
+    const hashtagWrap = $("#hashtagWrap"), hashtagBtn = $("#soundBtn"), hashtagPanel = $("#hashtagPanel");
+    hashtagBtn.addEventListener("click", () => {
+      const open = !hashtagWrap.classList.contains("open");
+      hashtagWrap.classList.toggle("open", open);
+      hashtagBtn.setAttribute("aria-expanded", String(open));
+      hashtagBtn.setAttribute("aria-label", open ? "Hide wedding hashtag" : "Show wedding hashtag");
+      hashtagPanel.setAttribute("aria-hidden", String(!open));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && hashtagWrap.classList.contains("open")) {
+        hashtagWrap.classList.remove("open");
+        hashtagBtn.setAttribute("aria-expanded", "false");
+        hashtagBtn.setAttribute("aria-label", "Show wedding hashtag");
+        hashtagPanel.setAttribute("aria-hidden", "true");
+      }
+    });
     // The music and language buttons step aside while the guest reads down the page and return on the way back up.
     let ly = scrollY;
     addEventListener("scroll", () => {
@@ -1067,8 +1090,7 @@
       document.head.appendChild(l);
     }
     // The couple's own song (kept with their photos), a track from the music library, or the design's
-    // own, on a loop. "off": no music and no button. A small preview on the site has no button either (soundOK).
-    if (data.music === "off" || !soundOK) $("#soundBtn").style.display = "none";
+    // own, on a loop. "off": no music. The floating control is reserved for the wedding hashtag.
     // Through a preview link the song's address is the link's own (/p/<token>/media/…, video-previews.ts viaLink):
     // it had fallen through to the design's tune, so a couple's draft never played their song (Monika and
     // Palak, 9 December 2026).
@@ -1838,7 +1860,7 @@
           const tone = custom().moodAs?.[e.id] || slot;
           const mood = theme.moods?.[tone]?.accent ? ink(theme.moods[tone].accent) : null;
           const file = arts.get(e);
-          const img = file ? base + file : null;
+          const img = file ? fnAssetUrl(file) : null;
           const i = data.events.indexOf(e);
           // A function at a venue of its own gives its place, its town and Directions here, and its full
           // address in the venue section below: given twice, it crowded the list (Surabhi, 5 November
@@ -1895,7 +1917,7 @@
         ${places.map(({ evs }) => {
           const e = evs[0], map = evs.map(mapOf).find(Boolean), file = evs.map((x) => arts.get(x)).find(Boolean);
           return `<div class="venue-place reveal">
-          ${file ? `<img class="venue-place-art" src="${base + file}" alt="" loading="lazy" decoding="async">` : ""}
+          ${file ? `<img class="venue-place-art" src="${fnAssetUrl(file)}" alt="" loading="lazy" decoding="async">` : ""}
           <p class="caps venue-for" ${LA()}>${esc(andList(evs.map((x) => pick(x.name))))}</p>
           ${has(e.place) ? `<p class="venue-name" ${LA()}>${esc(pick(e.place))}</p>` : ""}
           ${has(e.address) ? `<p class="venue-addr" ${LA()}>${esc(pick(e.address))}</p>` : ""}
@@ -2072,6 +2094,8 @@
   function renderPaper() {
     const u = t();
     const names = lang === "hi" ? two(esc(data.her.hi || data.her.en), esc(data.him.hi || data.him.en)).join(` <span class="so-amp">${esc(UI[TAG].amp)}</span> `) : two(esc(data.her.en), esc(data.him.en)).join(` <span class="so-amp">&amp;</span> `);
+    const parentPhotos = (data.family?.parentPhotos || []).filter((p) => p?.src);
+    const parentPhotosMarkup = parentPhotos.length ? `<div class="parent-photos signoff-parent-photos">${parentPhotos.map((p) => `<figure class="parent-photo"><div class="frame"><img src="${esc(media(p.src))}" alt="${esc(pick(p.name || p.alt) || "")}" loading="lazy" decoding="async"></div><figcaption ${LA()}>${esc(nb(pick(p.name) || ""))}</figcaption></figure>`).join("")}</div>` : "";
     // A layout's own sections go in after the section they name (or first, with after: null).
     const all = [...SECTIONS];
     for (const s of LAY?.sections?.(api()) || []) {
@@ -2094,9 +2118,15 @@
       <footer class="signoff">
         ${divider() ? `<div class="sec-orn">${divider()}</div>` : ""}
         ${has(data.signoff) ? `<p class="so-text" ${LA()}>${String(pick(data.signoff)).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `<span>${esc(nb(l))}</span>`).join("")}</p>` : ""}
+        ${parentPhotosMarkup}
         ${logoMark("so-logo")}
         ${closeNames() ? `<p class="so-names" ${LA()}>${names}</p>` : ""}
         ${nextWedding(u)}
+        <p class="couple-hashtag" ${LA()}>
+          <span>#KeerthiMayiSanjay</span>
+          <span class="hi" lang="hi">#कीर्तिमयीसंजय</span>
+          <span class="kn" lang="kn">#ಕೀರ್ತಿಮಯಿಸಂಜಯ್</span>
+        </p>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
     drawArch();
@@ -2309,7 +2339,7 @@
     const pt = (e) => { const r = cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const scratch = (a, b) => { ctx.globalCompositeOperation = "destination-out"; ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = Math.max(22, w * 0.26); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke(); };
     const cleared = () => { const px = ctx.getImageData(0, 0, cvs.width, cvs.height).data; let c = 0, n = 0; for (let k = 3; k < px.length; k += 4 * 23) { n++; if (px[k] < 40) c++; } return c / n; };
-    const check = () => cleared() > 0.45 && done();
+    const check = () => cleared() > 0.30 && done();
     btn.addEventListener("pointerdown", (e) => { if (revealed.has(i)) return; down = true; last = pt(e); try { btn.setPointerCapture(e.pointerId); } catch {} scratch(last, last); });
     btn.addEventListener("pointermove", (e) => { if (!down) return; const p = pt(e); scratch(last, p); last = p; if (++moves % 8 === 0) check(); });
     const up = () => { if (down) { down = false; check(); } };
@@ -2645,9 +2675,7 @@
     requestAnimationFrame(step);
   }
   function setSound(on) {
-    const b = $("#soundBtn");
-    b.setAttribute("aria-pressed", String(on));
-    b.setAttribute("aria-label", on ? "Pause music" : "Play music");
+    document.documentElement.dataset.music = on ? "playing" : "paused";
   }
   function toggleSound() {
     const a = $("#music");

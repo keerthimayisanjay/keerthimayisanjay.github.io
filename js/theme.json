@@ -41,7 +41,7 @@
       "paper": "#151A3D"
     }
   },
-  "invocation": "॥ ಜೈ ಶ್ರೀನಿವಾಸ ಗೋವಿಂದ ॥",
+  "invocation": "|| ಶ್ರೀ ಪದ್ಮಾವತಿ ವೆಂಕಟರಮಣ ಪ್ರಸನ್ನ ||",
   "opening": {
     "type": "keepsake",
     "gesture": "diyas",
@@ -77,7 +77,7 @@
     },
     "hint": {
       "en": "Tap to light the diyas",
-      "hi": "ದೀಪಗಳನ್ನು ಹಚ್ಚಲು ಟ್ಯಾಪ್ ಮಾಡಿ"
+      "hi": "ದೀಪಗಳನ್ನು ಹಚ್ಚಲು ಒತ್ತಿ"
     },
     "filmNote": "Made once in Google Flow on 2 November 2026 (ayodhya/opening/flow, NOTES.md): a Nano Banana Pro first frame of the Saryu ghats at night with the Ram Mandir across the river, unlit, the ghat steps lined with unlit diyas and one diya floating close to the camera; a Veo 3.1 Fast clip from that first frame alone (Kamal's lesson), in which the diyas light in a wave from the near steps round the curve and away, then the temple lights tier by tier, and the camera rises a little. Downloaded at 1080p, its last 1.2 s eased to a stop (tools/easeout.py), cropped to the 9:16 window clear of Flow's marks (tools/process_film.py). The last frame is the film's own; the names are written in the sky above the temple. Glints in code bloom over the temple tiers and the lit ghat steps (opening.glints); a Flow extension tried as a looping film drifted sideways and was not kept.",
     "fireworks": {
@@ -158,12 +158,12 @@
       "haldi": "fn-haldi.webp",
       "mehendi": "fn-mehendi.webp",
       "sangeet": "fn-sangeet.webp",
-      "wedding": "fn-wedding.webp",
+      "wedding": "https://assets.saath.studio/invite/themes/kohbar/fn-reception.webp",
       "reception": "fn-reception.webp",
       "engagement": "fn-engagement.webp"
     },
     "venue": "venue.webp",
-    "dress": "dress.webp",
+    "dress": "https://assets.saath.studio/invite/themes/kohbar/fn-reception.webp",
     "scenes": {
       "invite": {
         "file": "scene-invite.webp",
