@@ -2084,6 +2084,12 @@
     const whole = ["storymap", "custom", "upload", "arch"].includes(data.logo?.family) ? " whole" : "";
     return `<img class="${cls}${whole}" src="${esc(dark && data.logoDark ? data.logoDark : data.logoSrc)}" alt="" decoding="async" onerror="this.remove()">`;
   }
+  const coupleHashtags = () => `
+    <p class="couple-hashtag" ${LA()}>
+      <span>#KeerthiMayiSanjay</span>
+      <span class="hi" lang="hi">#कीर्तिमयीसंजय</span>
+      <span class="kn" lang="kn">#ಕೀರ್ತಿಮಯಿಸಂಜಯ್</span>
+    </p>`;
   // One couple's ending without their names under their logo (custom.hide "closeNames", set by us): Sonali's own
   // logo carries "Sanat & Kiran", and the names again under it looked repetitive to her (20 November 2026). Every
   // other invite keeps its names under the logo: made the rule for every own logo that evening, it took them off
@@ -2114,7 +2120,9 @@
     // A site preview that shows only the first screen (?top, the home page's designs) draws just the
     // first two sections, so the photos and paintings further down aren't fetched for it.
     const shown = params.has("top") ? due.slice(0, 2) : due;
-    $("#paper").innerHTML = shown.map((s) => s.html()).join("") + `
+    $("#paper").innerHTML = shown.map((s) => s.id === "date"
+      ? `<div class="date-prelude reveal">${logoMark("date-logo")}${coupleHashtags()}</div>${s.html()}`
+      : s.html()).join("") + `
       <footer class="signoff">
         ${divider() ? `<div class="sec-orn">${divider()}</div>` : ""}
         ${has(data.signoff) ? `<p class="so-text" ${LA()}>${String(pick(data.signoff)).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `<span>${esc(nb(l))}</span>`).join("")}</p>` : ""}
@@ -2122,11 +2130,7 @@
         ${logoMark("so-logo")}
         ${closeNames() ? `<p class="so-names" ${LA()}>${names}</p>` : ""}
         ${nextWedding(u)}
-        <p class="couple-hashtag" ${LA()}>
-          <span>#KeerthiMayiSanjay</span>
-          <span class="hi" lang="hi">#कीर्तिमयीसंजय</span>
-          <span class="kn" lang="kn">#ಕೀರ್ತಿಮಯಿಸಂಜಯ್</span>
-        </p>
+        ${coupleHashtags()}
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
     drawArch();
