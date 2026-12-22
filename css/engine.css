@@ -815,6 +815,9 @@ audio { width: 100%; max-width: 360px; margin-top: 8px; }
 .couple-hashtag span { display: block; }
 .couple-hashtag .hi { font-family: var(--deva); }
 .couple-hashtag .kn { font-family: var(--l2-kn, var(--deva)); }
+.date-prelude { text-align: center; margin: 0 0 24px; }
+.date-prelude .date-logo { display: block; width: 92px; height: 92px; object-fit: contain; margin: 0 auto 12px; }
+.date-prelude .couple-hashtag { margin-top: 12px; }
 
 /* Letter-spacing leaves a gap after the last letter; centred spaced capitals take the same space before the first. */
 .greet small { padding-inline-start: 0.22em; }
